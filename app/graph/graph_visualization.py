@@ -43,20 +43,23 @@ class GraphVisualizer:
             in_deg = in_degrees.get(node_id, 0)
             out_deg = out_degrees.get(node_id, 0)
 
-            # Node label (shortened for clarity)
-            short_label = raw_title[:20] + "..." if len(raw_title) > 20 else (raw_title or raw_domain)
+            # Node label with clear depth indicator [L0], [L1], dst.
+            depth_tag = f"[L{depth}]"
+            base_label = raw_title[:16] + "..." if len(raw_title) > 16 else (raw_title or raw_domain)
+            short_label = f"{depth_tag} {base_label}"
 
             # Safe HTML Tooltip
             safe_title = html.escape(raw_title)
             safe_url = html.escape(raw_url)
             safe_domain = html.escape(raw_domain)
+            depth_color = "#dc2626" if depth == 0 else ("#0284c7" if depth == 1 else "#4f46e5")
 
             tooltip_html = (
                 f"<div style='font-family: sans-serif; font-size: 12px; max-width: 280px; padding: 4px;'>"
                 f"<strong>{safe_title}</strong><br/>"
                 f"<span style='color: #64748b; word-break: break-all;'>{safe_url}</span><hr style='margin: 4px 0;'/>"
                 f"<span>Domain: <strong>{safe_domain}</strong></span><br/>"
-                f"<span>Level Depth: <strong>{depth}</strong></span><br/>"
+                f"<span>Kedalaman (Depth): <strong style='color:{depth_color};'>Level {depth}</strong></span><br/>"
                 f"<span>In-Degree: <strong style='color:#16a34a;'>{in_deg}</strong> | "
                 f"Out-Degree: <strong style='color:#2563eb;'>{out_deg}</strong></span>"
                 f"</div>"
@@ -70,8 +73,12 @@ class GraphVisualizer:
                 color = {"background": "#ef4444", "border": "#dc2626", "highlight": "#b91c1c"}
             elif in_deg == 0 and out_deg == 0:
                 color = {"background": "#cbd5e1", "border": "#94a3b8", "highlight": "#64748b"}
-            else:
+            elif depth == 1:
                 color = {"background": "#38bdf8", "border": "#0284c7", "highlight": "#0369a1"}
+            elif depth == 2:
+                color = {"background": "#818cf8", "border": "#4f46e5", "highlight": "#3730a3"}
+            else:
+                color = {"background": "#a78bfa", "border": "#7c3aed", "highlight": "#6d28d9"}
 
             nodes_list.append({
                 "id": node_id,

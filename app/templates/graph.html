@@ -11,7 +11,7 @@
         width: 100%;
         height: 560px;
         background-color: #f8fafc;
-        border-radius: 0 0 0.75rem 0.75rem;
+        border-radius: 0;
     }
     .neighbor-list {
         max-height: 140px;
@@ -76,11 +76,23 @@
     <div class="col-6 col-md-4 col-xl-2">
         <div class="stat-card p-3">
             <div>
-                <div class="stat-label">Node Terisolasi</div>
-                <div class="stat-value text-secondary fs-4">{{ stats.isolated_nodes }}</div>
+                <div class="stat-label">Total Kedalaman</div>
+                <div class="stat-value text-success fs-4">Level {{ stats.max_depth if stats.max_depth is defined else 0 }}</div>
             </div>
-            <div class="stat-icon warning" style="width: 38px; height: 38px; font-size: 1.15rem;">
-                <i class="bi bi-dash-circle"></i>
+            <div class="stat-icon success" style="width: 38px; height: 38px; font-size: 1.15rem;">
+                <i class="bi bi-layers-fill"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="stat-card p-3">
+            <div>
+                <div class="stat-label">Rata-rata Derajat</div>
+                <div class="stat-value text-primary fs-4">{{ stats.avg_degree }}</div>
+            </div>
+            <div class="stat-icon primary" style="width: 38px; height: 38px; font-size: 1.15rem;">
+                <i class="bi bi-calculator"></i>
             </div>
         </div>
     </div>
@@ -105,18 +117,6 @@
             </div>
             <div class="stat-icon warning" style="width: 38px; height: 38px; font-size: 1.15rem;">
                 <i class="bi bi-box-arrow-up-right"></i>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-6 col-md-4 col-xl-2">
-        <div class="stat-card p-3">
-            <div>
-                <div class="stat-label">Rata-rata Derajat</div>
-                <div class="stat-value text-success fs-4">{{ stats.avg_degree }}</div>
-            </div>
-            <div class="stat-icon success" style="width: 38px; height: 38px; font-size: 1.15rem;">
-                <i class="bi bi-calculator"></i>
             </div>
         </div>
     </div>
@@ -164,6 +164,37 @@
                         <a href="{{ url_for('crawling.index') }}" class="btn btn-primary btn-sm">Mulai Crawling</a>
                     </div>
                 {% endif %}
+            </div>
+            <!-- Keterangan Komponen Graf & Kedalaman -->
+            <div class="card-footer bg-light border-top px-3 py-2 small" style="border-radius: 0 0 0.75rem 0.75rem;">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
+                    <span class="fw-bold text-secondary">
+                        <i class="bi bi-info-circle me-1"></i> Keterangan Elemen Graf &amp; Kedalaman (Depth):
+                    </span>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                        Total Kedalaman Sesi Ini: <strong>Level {{ stats.max_depth if stats.max_depth is defined else 0 }}</strong>
+                        {% if stats.depth_counts %}
+                            ({% for d, count in stats.depth_counts.items() %}L{{ d }}: {{ count }} hal{% if not loop.last %}, {% endif %}{% endfor %})
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-3 pt-1 border-top">
+                    <div class="d-flex align-items-center gap-1">
+                        <span class="d-inline-block rounded-circle" style="width: 12px; height: 12px; background-color: #ef4444; border: 2px solid #dc2626;"></span>
+                        <span><strong>Node Merah [L0]:</strong> Seed URL (Kedalaman: <strong>Level 0</strong>)</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-1">
+                        <span class="d-inline-block rounded-circle" style="width: 12px; height: 12px; background-color: #38bdf8; border: 2px solid #0284c7;"></span>
+                        <span><strong>Node Biru [L1+]:</strong> Halaman Turunan (Kedalaman: <strong>Level 1 s/d {{ stats.max_depth if stats.max_depth is defined else 0 }}</strong>)</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-1">
+                        <i class="bi bi-arrow-right text-primary fw-bold fs-6"></i>
+                        <span><strong>Garis Panah:</strong> Directed Edge (Hyperlink / Tautan)</span>
+                    </div>
+                </div>
+                <div class="text-muted mt-1" style="font-size: 0.75rem;">
+                    * <em>Total kedalaman dihasilkan secara otomatis dari traversal BFS tergantung target kuota halaman yang dimasukkan pengguna saat crawling.</em>
+                </div>
             </div>
         </div>
     </div>

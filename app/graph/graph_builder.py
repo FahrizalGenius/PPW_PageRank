@@ -103,6 +103,8 @@ class GraphBuilder:
             return {
                 "total_nodes": 0,
                 "total_edges": 0,
+                "max_depth": 0,
+                "depth_counts": {},
                 "nodes_with_incoming": 0,
                 "nodes_with_outgoing": 0,
                 "isolated_nodes": 0,
@@ -133,9 +135,17 @@ class GraphBuilder:
         if total_nodes > 1:
             density = total_edges / (total_nodes * (total_nodes - 1))
 
+        depths = [data.get("depth", 0) for _, data in graph.nodes(data=True)]
+        max_depth = max(depths) if depths else 0
+        depth_counts = {}
+        for d in depths:
+            depth_counts[d] = depth_counts.get(d, 0) + 1
+
         return {
             "total_nodes": total_nodes,
             "total_edges": total_edges,
+            "max_depth": max_depth,
+            "depth_counts": depth_counts,
             "nodes_with_incoming": nodes_with_incoming,
             "nodes_with_outgoing": nodes_with_outgoing,
             "isolated_nodes": isolated_nodes,

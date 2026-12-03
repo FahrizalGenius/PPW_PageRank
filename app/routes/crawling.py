@@ -20,6 +20,7 @@ def index():
 
     logs = []
     total_links_count = 0
+    max_depth = 0
     if active_session:
         logs = (
             CrawlLog.query.filter_by(session_id=active_session.id)
@@ -28,13 +29,19 @@ def index():
             .all()
         )
         total_links_count = Link.query.filter_by(session_id=active_session.id).count()
+        from app.models import Page
+        max_depth = db.session.query(db.func.max(Page.depth)).filter(
+            Page.session_id == active_session.id,
+            Page.crawl_status == "success"
+        ).scalar() or 0
 
     return render_template(
         "crawling.html",
         sessions=sessions,
         active_session=active_session,
         logs=logs,
-        total_links_count=total_links_count
+        total_links_count=total_links_count,
+        max_depth=max_depth
     )
 
 @crawling_bp.route("/crawling/start", methods=["POST"])

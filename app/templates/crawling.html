@@ -143,30 +143,36 @@
                         </div>
                     </div>
 
-                    <!-- 4 Metrik Ringkasan Riil dari MySQL -->
+                    <!-- 5 Metrik Ringkasan Riil dari MySQL -->
                     <div class="row g-2 mb-3 text-center">
-                        <div class="col-6 col-sm-3">
+                        <div class="col-6 col-md">
                             <div class="p-2 border rounded bg-light">
                                 <div class="small text-muted">Ditemukan</div>
                                 <div class="h5 mb-0 fw-bold text-dark">{{ active_session.total_discovered }}</div>
                             </div>
                         </div>
-                        <div class="col-6 col-sm-3">
+                        <div class="col-6 col-md">
                             <div class="p-2 border rounded bg-light">
                                 <div class="small text-muted">Berhasil</div>
                                 <div class="h5 mb-0 fw-bold text-success">{{ active_session.total_crawled }}</div>
                             </div>
                         </div>
-                        <div class="col-6 col-sm-3">
+                        <div class="col-6 col-md">
                             <div class="p-2 border rounded bg-light">
                                 <div class="small text-muted">Gagal</div>
                                 <div class="h5 mb-0 fw-bold text-danger">{{ active_session.total_failed }}</div>
                             </div>
                         </div>
-                        <div class="col-6 col-sm-3">
+                        <div class="col-6 col-md">
                             <div class="p-2 border rounded bg-light">
                                 <div class="small text-muted">Hyperlink</div>
                                 <div class="h5 mb-0 fw-bold text-primary">{{ total_links_count }}</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md">
+                            <div class="p-2 border rounded bg-light">
+                                <div class="small text-muted">Total Kedalaman</div>
+                                <div class="h5 mb-0 fw-bold text-info">Level {{ max_depth }}</div>
                             </div>
                         </div>
                     </div>
