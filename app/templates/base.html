@@ -92,6 +92,15 @@
                         <span class="link-text">Download Results</span>
                     </a>
                 </li>
+
+                <li class="sidebar-heading mt-2" style="color: #a78bfa;">Hasil Graf SLR (Terpisah)</li>
+
+                <li class="sidebar-item">
+                    <a href="{{ url_for('slr.index') }}" class="sidebar-link {% if request.endpoint and request.endpoint.startswith('slr.') %}active{% endif %}">
+                        <i class="bi bi-share-fill"></i>
+                        <span class="link-text">Dashboard Graf SLR</span>
+                    </a>
+                </li>
             </ul>
 
             <div class="sidebar-footer">

@@ -21,6 +21,7 @@ def create_app(config_name=None):
     from app.routes.graph import graph_bp
     from app.routes.pagerank import pagerank_bp
     from app.routes.analysis import analysis_bp
+    from app.routes.slr_graph import slr_bp
 
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(crawling_bp)
@@ -28,5 +29,6 @@ def create_app(config_name=None):
     app.register_blueprint(graph_bp)
     app.register_blueprint(pagerank_bp)
     app.register_blueprint(analysis_bp)
+    app.register_blueprint(slr_bp)
 
     return app

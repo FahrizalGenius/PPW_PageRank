@@ -1,0 +1,53 @@
+{% extends "slr/base_slr.html" %}
+
+{% block title %}Ringkasan SLR{% endblock %}
+
+{% block content %}
+<div class="kpi-grid">
+  <div class="kpi-card"><div class="kpi-val">49</div><div class="kpi-lbl">Total Paper SLR</div></div>
+  <div class="kpi-card"><div class="kpi-val">2,237</div><div class="kpi-lbl">Total Referensi Terekstrak</div></div>
+  <div class="kpi-card"><div class="kpi-val">28</div><div class="kpi-lbl">Sitasi Internal Antar-Paper SLR</div></div>
+  <div class="kpi-card"><div class="kpi-val">652</div><div class="kpi-lbl">Total Jurnal Tersitasi</div></div>
+</div>
+
+<div class="section">
+  <div class="section-head">
+    <div>
+      <h2>Pilih Halaman Visualisasi Hasil Graf SLR</h2>
+      <p class="subtitle">Bagian ini khusus menampilkan hasil analisis graf sitasi &amp; ko-sitasi SLR secara multi-page (terpisah dari Web Crawler &amp; PageRank).</p>
+    </div>
+  </div>
+
+  <div class="menu-grid">
+    <a href="{{ url_for('slr.top_jurnal') }}" class="menu-card">
+      <h3>1. Top Jurnal dengan Sitasi Tinggi</h3>
+      <p>Peringkat jurnal berdasarkan sitasi masuk dari korpus SLR, jumlah paper referensi unik, dan sitasi global.</p>
+      <span class="go">Buka Halaman &rarr;</span>
+    </a>
+
+    <a href="{{ url_for('slr.graf_sitasi') }}" class="menu-card">
+      <h3>2. Graf Sitasi Paper-ke-Paper</h3>
+      <p>Visualisasi graf berarah paper SLR menuju paper referensi, termasuk sitasi internal antar-paper SLR.</p>
+      <span class="go">Buka Halaman &rarr;</span>
+    </a>
+
+    <a href="{{ url_for('slr.kositasi_paper') }}" class="menu-card">
+      <h3>3. Graf Ko-Sitasi Paper</h3>
+      <p>Jaringan pasangan paper yang sering disitasi bersamaan oleh paper SLR lengkap dengan filter ambang batas.</p>
+      <span class="go">Buka Halaman &rarr;</span>
+    </a>
+
+    <a href="{{ url_for('slr.kositasi_jurnal') }}" class="menu-card">
+      <h3>4. Graf Ko-Sitasi Jurnal</h3>
+      <p>Relasi antar-jurnal yang paling sering dirujuk bersamaan beserta tabel pasangan ko-sitasi.</p>
+      <span class="go">Buka Halaman &rarr;</span>
+    </a>
+
+    <a href="{{ url_for('slr.tabel_paper') }}" class="menu-card">
+      <h3>5. Daftar Top Paper &amp; Korpus SLR</h3>
+      <p>Tabel lengkap peringkat paper referensi paling berpengaruh dan daftar seluruh paper korpus SLR.</p>
+      <span class="go">Buka Halaman &rarr;</span>
+    </a>
+  </div>
+</div>
+{% endblock %}

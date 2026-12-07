@@ -1,0 +1,82 @@
+{% extends "slr/base_slr.html" %}
+
+{% block title %}1. Top Jurnal{% endblock %}
+
+{% block content %}
+<div class="section">
+  <div class="section-head">
+    <div>
+      <h2>1. Top Jurnal dengan Sitasi Tinggi</h2>
+      <p class="subtitle">Peringkat jurnal berdasarkan sitasi masuk dari korpus SLR, jumlah paper referensi unik, dan sitasi global.</p>
+    </div>
+    <div class="ctrl-group">
+      <label for="journal-metric">Metrik Grafik:</label>
+      <select id="journal-metric">
+        <option value="sitasi_dari_korpus_slr">Sitasi dari Korpus SLR</option>
+        <option value="jumlah_paper_referensi_unik">Jumlah Paper Referensi Unik</option>
+        <option value="total_sitasi_global_referensi">Total Sitasi Global Referensi</option>
+        <option value="total_sitasi_global_paper_slr">Total Sitasi Global Paper SLR</option>
+      </select>
+      <input type="text" id="search-journal" placeholder="Cari nama jurnal...">
+    </div>
+  </div>
+  <div id="journal-bars" class="bar-list"></div>
+  <div class="tbl-wrap">
+    <table class="tbl" id="tbl-journals">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nama Jurnal</th>
+          <th>Sitasi dari Korpus SLR</th>
+          <th>Paper Referensi Unik</th>
+          <th>Paper SLR</th>
+          <th>Sitasi Global SLR</th>
+          <th>Sitasi Global Referensi</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function renderJournals() {
+  const metric = document.getElementById("journal-metric").value;
+  const q = document.getElementById("search-journal").value.trim().toLowerCase();
+  const rows = DATA.tables.journals
+    .filter(r => !q || String(r.journal).toLowerCase().includes(q))
+    .slice()
+    .sort((a, b) => (Number(b[metric] || 0) - Number(a[metric] || 0)));
+
+  const topBars = rows.slice(0, 12);
+  const maxVal = Math.max(1, ...topBars.map(r => Number(r[metric] || 0)));
+  document.getElementById("journal-bars").innerHTML = topBars.map(r => {
+    const val = Number(r[metric] || 0);
+    const pct = Math.max(2, (val / maxVal) * 100);
+    return `<div class="bar-row">
+      <div class="bar-label" title="${esc(r.journal)}">${esc(r.journal)}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%"></div></div>
+      <div class="bar-val">${val.toLocaleString("id-ID")}</div>
+    </div>`;
+  }).join("");
+
+  document.querySelector("#tbl-journals tbody").innerHTML = rows.slice(0, 60).map((r, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td><b>${esc(r.journal)}</b></td>
+      <td>${Number(r.sitasi_dari_korpus_slr || 0).toLocaleString("id-ID")}</td>
+      <td>${Number(r.jumlah_paper_referensi_unik || 0).toLocaleString("id-ID")}</td>
+      <td>${Number(r.jumlah_paper_slr || 0).toLocaleString("id-ID")}</td>
+      <td>${Number(r.total_sitasi_global_paper_slr || 0).toLocaleString("id-ID")}</td>
+      <td>${Number(r.total_sitasi_global_referensi || 0).toLocaleString("id-ID")}</td>
+    </tr>
+  `).join("");
+}
+
+document.getElementById("journal-metric").addEventListener("change", renderJournals);
+document.getElementById("search-journal").addEventListener("input", renderJournals);
+renderJournals();
+</script>
+{% endblock %}

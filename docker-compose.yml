@@ -3,13 +3,13 @@ services:
     build: .
     restart: unless-stopped
     ports:
-      - "9056:5000"
+      - "9023:5000"
     environment:
       FLASK_APP: run.py
       FLASK_ENV: production
       FLASK_HOST: 0.0.0.0
       FLASK_PORT: 5000
-      SECRET_KEY: ppw-pagerank-secret-key-9056
+      SECRET_KEY: ppw-pagerank-secret-key-9023
       DB_HOST: db
       DB_PORT: 3306
       DB_NAME: ppw_pagerank

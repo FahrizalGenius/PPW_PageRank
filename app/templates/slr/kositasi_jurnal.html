@@ -1,0 +1,97 @@
+{% extends "slr/base_slr.html" %}
+
+{% block title %}4. Ko-Sitasi Jurnal{% endblock %}
+
+{% block content %}
+<div class="section">
+  <div class="section-head">
+    <div>
+      <h2>4. Graf Ko-Sitasi Jurnal</h2>
+      <p class="subtitle">Menunjukkan jurnal mana yang paling sering dirujuk bersamaan. Atur batas minimal ko-sitasi: 1, 2, 3, dan seterusnya.</p>
+    </div>
+  </div>
+  <div class="controls">
+    <div class="ctrl-group">
+      <label for="jc-min-input">Minimal Ko-Sitasi Jurnal:</label>
+      <input type="range" id="jc-min-range" min="1" max="26" value="5">
+      <input type="number" id="jc-min-input" min="1" max="26" value="5">
+      <div class="btn-group" id="jc-presets"></div>
+    </div>
+    <div class="ctrl-group">
+      <label for="jc-topn">Tampilkan Top Jurnal:</label>
+      <select id="jc-topn">
+        <option value="15">Top 15</option>
+        <option value="25" selected>Top 25</option>
+        <option value="40">Top 40</option>
+      </select>
+    </div>
+    <div class="stats-pill" id="jc-stats">Jurnal: 0 | Pasangan: 0</div>
+  </div>
+  <div id="net-journal-cocite" class="graph-box"></div>
+  <div class="tbl-wrap">
+    <table class="tbl" id="tbl-jc">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Jurnal A</th>
+          <th>Jurnal B</th>
+          <th>Jumlah Ko-Sitasi</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let netJournalCocite = null;
+function renderJournalCocite() {
+  const minW = Math.max(1, Number(document.getElementById("jc-min-input").value || 1));
+  const topN = Number(document.getElementById("jc-topn").value || 25);
+  markPreset("jc-presets", minW);
+
+  const allowedJournals = new Set(DATA.journalCocite.nodes.filter(n => n.rank <= topN).map(n => n.id));
+  const edgesFiltered = DATA.journalCocite.edges.filter(e =>
+    e.w >= minW && allowedJournals.has(e.from) && allowedJournals.has(e.to)
+  );
+  const activeIds = new Set();
+  edgesFiltered.forEach(e => { activeIds.add(e.from); activeIds.add(e.to); });
+
+  const visNodes = DATA.journalCocite.nodes.filter(n => activeIds.has(n.id)).map(n => ({
+    id: n.id,
+    label: n.label,
+    shape: "dot",
+    r: Math.max(9, Math.min(26, 8 + n.cit_korpus * 0.14)),
+    color: "#10b981",
+    tooltip: `<b>${esc(n.full_name)}</b><br>Sitasi dari korpus SLR: ${n.cit_korpus}<br>Referensi unik: ${n.ref_unik}<br>Sitasi global referensi: ${n.glob_ref.toLocaleString("id-ID")}`,
+  }));
+
+  const maxW = Math.max(1, ...edgesFiltered.map(e => e.w));
+  const visEdges = edgesFiltered.map(e => ({
+    from: e.from,
+    to: e.to,
+    width: 0.8 + (e.w / maxW) * 4.2,
+    color: "rgba(148,163,184,0.42)",
+    tooltip: `<b>Ko-Sitasi Jurnal: ${e.w}x</b><br>${esc(e.from)} &harr; ${esc(e.to)}`,
+  }));
+
+  document.getElementById("jc-stats").textContent = `Jurnal: ${visNodes.length} | Pasangan: ${visEdges.length}`;
+  document.querySelector("#tbl-jc tbody").innerHTML = edgesFiltered.slice(0, 100).map((e, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td><b>${esc(e.from)}</b></td>
+      <td><b>${esc(e.to)}</b></td>
+      <td><b>${e.w}x</b></td>
+    </tr>
+  `).join("");
+
+  netJournalCocite = new InteractiveGraph("net-journal-cocite", visNodes, visEdges, { directed: false });
+}
+
+document.getElementById("jc-topn").addEventListener("change", renderJournalCocite);
+syncThreshold("jc-min-range", "jc-min-input", "jc-presets", [1, 2, 3, 5, 10, 15], renderJournalCocite);
+renderJournalCocite();
+</script>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "slr/base_slr.html" %}
+
+{% block title %}2. Graf Sitasi Paper{% endblock %}
+
+{% block content %}
+<div class="section">
+  <div class="section-head">
+    <div>
+      <h2>2. Graf Sitasi Paper-ke-Paper (Paper SLR &rarr; Paper Referensi)</h2>
+      <p class="subtitle">Menunjukkan paper mana mensitasi paper mana, termasuk sitasi internal antar-paper SLR (panah hijau).</p>
+    </div>
+  </div>
+  <div class="controls">
+    <div class="ctrl-group">
+      <label for="cit-min-input">Minimal Sitasi Referensi:</label>
+      <input type="range" id="cit-min-range" min="1" max="18" value="2">
+      <input type="number" id="cit-min-input" min="1" max="18" value="2">
+      <div class="btn-group" id="cit-presets"></div>
+    </div>
+    <div class="ctrl-group">
+      <label><input type="checkbox" id="cit-only-internal"> Hanya Sitasi Internal Antar-Paper SLR</label>
+    </div>
+    <div class="ctrl-group">
+      <input type="text" id="cit-search" placeholder="Cari judul/penulis di graf...">
+    </div>
+    <div class="stats-pill" id="cit-stats">Node: 0 | Edge: 0</div>
+  </div>
+  <div id="net-citation" class="graph-box"></div>
+  <div class="legend">
+    <span><span class="dot" style="background:#38bdf8;border-radius:2px;"></span>Paper SLR (Kotak/Diamond)</span>
+    <span><span class="dot" style="background:#f59e0b;"></span>Referensi Kunci (&ge; 3 sitasi)</span>
+    <span><span class="dot" style="background:#94a3b8;"></span>Referensi Lainnya</span>
+    <span><span class="dot" style="background:#22c55e;"></span>Panah Hijau = Sitasi Internal Antar-Paper SLR</span>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let netCitation = null;
+function renderCitationGraph() {
+  const minCite = Math.max(1, Number(document.getElementById("cit-min-input").value || 1));
+  const onlyInt = document.getElementById("cit-only-internal").checked;
+  const q = document.getElementById("cit-search").value.trim().toLowerCase();
+  markPreset("cit-presets", minCite);
+
+  const nodeMap = new Map(DATA.citGraph.nodes.map(n => [n.id, n]));
+  const edgesFiltered = DATA.citGraph.edges.filter(e => {
+    if (onlyInt && !e.in_slr) return false;
+    const target = nodeMap.get(e.to);
+    if (!target) return false;
+    if (!target.is_slr && target.loc < minCite) return false;
+    return true;
+  });
+
+  const activeIds = new Set();
+  edgesFiltered.forEach(e => { activeIds.add(e.from); activeIds.add(e.to); });
+  if (q) {
+    DATA.citGraph.nodes.forEach(n => {
+      if (`${n.title} ${n.authors} ${n.journal}`.toLowerCase().includes(q) && (n.is_slr || n.loc >= minCite)) {
+        activeIds.add(n.id);
+      }
+    });
+  }
+
+  const visNodes = DATA.citGraph.nodes.filter(n => activeIds.has(n.id)).map(n => {
+    const hit = q && `${n.title} ${n.authors} ${n.journal}`.toLowerCase().includes(q);
+    const color = hit ? "#ef4444" : (n.is_slr ? "#38bdf8" : (n.loc >= 3 ? "#f59e0b" : "#94a3b8"));
+    return {
+      id: n.id,
+      label: n.label,
+      shape: n.is_slr ? "diamond" : "dot",
+      r: Math.max(7, Math.min(24, 7 + n.loc * 1.4 + (n.is_slr ? 3 : 0))),
+      color: color,
+      tooltip: `<b>${esc(n.title)}</b><br>Tipe: ${n.is_slr ? "Paper SLR" : "Referensi"}<br>Penulis: ${esc(n.authors)}<br>Jurnal: ${esc(n.journal)} (${esc(n.year)})<br>Sitasi lokal: ${n.loc} | Global: ${n.glob.toLocaleString("id-ID")}`,
+    };
+  });
+
+  const visEdges = edgesFiltered.map(e => ({
+    from: e.from,
+    to: e.to,
+    color: e.in_slr ? "#22c55e" : "rgba(148,163,184,0.34)",
+    width: e.in_slr ? 2.2 : 0.9,
+  }));
+
+  document.getElementById("cit-stats").textContent = `Node: ${visNodes.length} | Edge: ${visEdges.length}`;
+  netCitation = new InteractiveGraph("net-citation", visNodes, visEdges, { directed: true });
+}
+
+document.getElementById("cit-only-internal").addEventListener("change", renderCitationGraph);
+document.getElementById("cit-search").addEventListener("input", renderCitationGraph);
+syncThreshold("cit-min-range", "cit-min-input", "cit-presets", [1, 2, 3, 4, 5, 8], renderCitationGraph);
+renderCitationGraph();
+</script>
+{% endblock %}

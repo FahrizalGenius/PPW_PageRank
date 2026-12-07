@@ -1,0 +1,93 @@
+{% extends "slr/base_slr.html" %}
+
+{% block title %}5. Tabel Paper{% endblock %}
+
+{% block content %}
+<div class="section">
+  <div class="section-head">
+    <div>
+      <h2>5. Daftar Top Paper Referensi &amp; Paper SLR</h2>
+      <p class="subtitle">Peringkat paper paling berpengaruh di korpus (sitasi lokal) dan sitasi global OpenAlex.</p>
+    </div>
+    <div class="ctrl-group">
+      <input type="text" id="search-paper" placeholder="Cari judul, penulis, atau jurnal...">
+    </div>
+  </div>
+  <h3>Top Paper Referensi Paling Banyak Disitasi oleh Korpus SLR</h3>
+  <div class="tbl-wrap">
+    <table class="tbl" id="tbl-refs">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Judul</th>
+          <th>Penulis</th>
+          <th>Tahun</th>
+          <th>Jurnal</th>
+          <th>Sitasi Lokal</th>
+          <th>Sitasi Global</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <h3 style="margin-top:24px;">Daftar Paper SLR (Diurutkan Sitasi Global)</h3>
+  <div class="tbl-wrap">
+    <table class="tbl" id="tbl-slr">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Judul</th>
+          <th>Tahun</th>
+          <th>Jurnal</th>
+          <th>Referensi</th>
+          <th>Sitasi Internal</th>
+          <th>Sitasi Global</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function renderPaperTables() {
+  const q = document.getElementById("search-paper").value.trim().toLowerCase();
+  const refs = DATA.tables.refs.filter(r =>
+    !q || `${r.title} ${r.authors} ${r.journal}`.toLowerCase().includes(q)
+  );
+  document.querySelector("#tbl-refs tbody").innerHTML = refs.slice(0, 80).map((r, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td><b>${esc(r.title)}</b></td>
+      <td>${esc(r.authors)}</td>
+      <td>${esc(r.year)}</td>
+      <td>${esc(r.journal)}</td>
+      <td><b>${Number(r.sitasi_lokal_korpus || 0)}</b></td>
+      <td>${Number(r.sitasi_global_openalex || 0).toLocaleString("id-ID")}</td>
+      <td>${String(r.in_slr_corpus) === "True" || r.in_slr_corpus === true ? '<span class="badge badge-slr">SLR</span>' : '<span class="badge badge-ref">Referensi</span>'}</td>
+    </tr>
+  `).join("");
+
+  const slr = DATA.tables.slr.filter(r =>
+    !q || `${r.title} ${r.authors} ${r.journal}`.toLowerCase().includes(q)
+  );
+  document.querySelector("#tbl-slr tbody").innerHTML = slr.map(r => `
+    <tr>
+      <td>${esc(r.paper_id)}</td>
+      <td><b>${esc(r.title)}</b></td>
+      <td>${esc(r.year)}</td>
+      <td>${esc(r.journal)}</td>
+      <td>${Number(r.jumlah_referensi_terekstrak || 0)}</td>
+      <td>${Number(r.sitasi_internal_korpus || 0)}</td>
+      <td><b>${Number(r.sitasi_global_openalex || 0).toLocaleString("id-ID")}</b></td>
+    </tr>
+  `).join("");
+}
+
+document.getElementById("search-paper").addEventListener("input", renderPaperTables);
+renderPaperTables();
+</script>
+{% endblock %}

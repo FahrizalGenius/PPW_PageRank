@@ -1,0 +1,110 @@
+{% extends "slr/base_slr.html" %}
+
+{% block title %}3. Ko-Sitasi Paper{% endblock %}
+
+{% block content %}
+<div class="section">
+  <div class="section-head">
+    <div>
+      <h2>3. Graf Ko-Sitasi Paper</h2>
+      <p class="subtitle">Dua paper terhubung jika sering disitasi bersamaan oleh paper SLR. Atur batas minimal ko-sitasi: 1, 2, 3, dan seterusnya.</p>
+    </div>
+  </div>
+  <div class="controls">
+    <div class="ctrl-group">
+      <label for="pc-min-input">Minimal Ko-Sitasi Paper:</label>
+      <input type="range" id="pc-min-range" min="1" max="10" value="2">
+      <input type="number" id="pc-min-input" min="1" max="10" value="2">
+      <div class="btn-group" id="pc-presets"></div>
+    </div>
+    <div class="ctrl-group">
+      <input type="text" id="pc-search" placeholder="Cari paper di pasangan ko-sitasi...">
+    </div>
+    <div class="stats-pill" id="pc-stats">Node: 0 | Pasangan: 0</div>
+  </div>
+  <div id="net-paper-cocite" class="graph-box"></div>
+  <div class="legend">
+    <span><span class="dot" style="background:#38bdf8;"></span>Paper SLR</span>
+    <span><span class="dot" style="background:#f59e0b;"></span>Referensi Kunci (&ge; 3 sitasi)</span>
+    <span><span class="dot" style="background:#a78bfa;"></span>Referensi Terko-sitasi</span>
+    <span>Tebal garis = frekuensi ko-sitasi</span>
+  </div>
+  <div class="tbl-wrap">
+    <table class="tbl" id="tbl-pc">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Paper A</th>
+          <th>Paper B</th>
+          <th>Jumlah Ko-Sitasi</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let netPaperCocite = null;
+function renderPaperCocite() {
+  const minW = Math.max(1, Number(document.getElementById("pc-min-input").value || 1));
+  const q = document.getElementById("pc-search").value.trim().toLowerCase();
+  markPreset("pc-presets", minW);
+
+  const nodeMap = new Map(DATA.paperCocite.nodes.map(n => [n.id, n]));
+  const edgesFiltered = DATA.paperCocite.edges.filter(e => {
+    if (e.w < minW) return false;
+    if (!q) return true;
+    const na = nodeMap.get(e.from);
+    const nb = nodeMap.get(e.to);
+    const txt = `${na?.title || ""} ${na?.authors || ""} ${nb?.title || ""} ${nb?.authors || ""}`.toLowerCase();
+    return txt.includes(q);
+  });
+
+  const activeIds = new Set();
+  edgesFiltered.forEach(e => { activeIds.add(e.from); activeIds.add(e.to); });
+
+  const visNodes = DATA.paperCocite.nodes.filter(n => activeIds.has(n.id)).map(n => ({
+    id: n.id,
+    label: n.label,
+    shape: n.is_slr ? "diamond" : "dot",
+    r: Math.max(8, Math.min(24, 8 + n.loc * 1.4)),
+    color: n.is_slr ? "#38bdf8" : (n.loc >= 3 ? "#f59e0b" : "#a78bfa"),
+    tooltip: `<b>${esc(n.title)}</b><br>Jurnal: ${esc(n.journal)} (${esc(n.year)})<br>Sitasi lokal: ${n.loc} | Global: ${n.glob.toLocaleString("id-ID")}`,
+  }));
+
+  const maxW = Math.max(1, ...edgesFiltered.map(e => e.w));
+  const visEdges = edgesFiltered.map(e => {
+    const na = nodeMap.get(e.from);
+    const nb = nodeMap.get(e.to);
+    return {
+      from: e.from,
+      to: e.to,
+      width: 0.8 + (e.w / maxW) * 3.8,
+      color: "rgba(226,232,240,0.38)",
+      tooltip: `<b>Ko-Sitasi Paper: ${e.w}x</b><br>1) ${esc(na?.title || e.from)}<br>2) ${esc(nb?.title || e.to)}`,
+    };
+  });
+
+  document.getElementById("pc-stats").textContent = `Node: ${visNodes.length} | Pasangan: ${visEdges.length}`;
+  document.querySelector("#tbl-pc tbody").innerHTML = edgesFiltered.slice(0, 100).map((e, i) => {
+    const na = nodeMap.get(e.from) || {};
+    const nb = nodeMap.get(e.to) || {};
+    return `<tr>
+      <td>${i + 1}</td>
+      <td><b>${esc(na.title || e.from)}</b><br><small style="color:#94a3b8">${esc(na.journal || "")} (${esc(na.year || "")})</small></td>
+      <td><b>${esc(nb.title || e.to)}</b><br><small style="color:#94a3b8">${esc(nb.journal || "")} (${esc(nb.year || "")})</small></td>
+      <td><b>${e.w}x</b></td>
+    </tr>`;
+  }).join("");
+
+  netPaperCocite = new InteractiveGraph("net-paper-cocite", visNodes, visEdges, { directed: false });
+}
+
+document.getElementById("pc-search").addEventListener("input", renderPaperCocite);
+syncThreshold("pc-min-range", "pc-min-input", "pc-presets", [1, 2, 3, 4, 5, 6], renderPaperCocite);
+renderPaperCocite();
+</script>
+{% endblock %}

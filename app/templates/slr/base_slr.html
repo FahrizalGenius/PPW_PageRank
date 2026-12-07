@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Dashboard Graf SLR{% endblock %} - Hasil Graf Sitasi &amp; Ko-Sitasi SLR</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #111827;
+    --card: #1e293b;
+    --border: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --amber: #f59e0b;
+    --emerald: #10b981;
+    --violet: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    line-height: 1.5;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(11, 17, 32, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .mode-pill {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #1e1b4b;
+    color: #c4b5fd;
+    border: 1px solid #6d28d9;
+  }
+  .topbar h1 {
+    margin: 0;
+    font-size: 17px;
+    color: #f8fafc;
+  }
+  .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .nav-links a {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 7px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    transition: all 0.15s ease;
+  }
+  .nav-links a:hover,
+  .nav-links a.active {
+    background: #0284c7;
+    border-color: #38bdf8;
+    color: #fff;
+  }
+  .nav-links a.btn-crawler {
+    background: #064e3b;
+    border-color: #10b981;
+    color: #a7f3d0;
+  }
+  .nav-links a.btn-crawler:hover {
+    background: #059669;
+    border-color: #34d399;
+    color: #fff;
+  }
+  .container {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin-bottom: 26px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .kpi-val {
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .kpi-lbl {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .menu-card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .menu-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+  }
+  .menu-card h3 {
+    margin: 0 0 8px;
+    font-size: 17px;
+    color: #f8fafc;
+  }
+  .menu-card p {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .menu-card .go {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .section {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 26px;
+  }
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .section-head h2 {
+    margin: 0;
+    font-size: 19px;
+    color: #f8fafc;
+  }
+  .subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 4px 0 0;
+  }
+  .controls {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+  }
+  .ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .ctrl-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #cbd5e1;
+  }
+  input[type="range"] {
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  input[type="number"], input[type="text"], select {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  input[type="number"] { width: 68px; text-align: center; }
+  input[type="text"] { width: 240px; }
+  .btn-group {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .preset-btn {
+    background: #0f172a;
+    color: #cbd5e1;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .preset-btn:hover, .preset-btn.active {
+    background: #0284c7;
+    border-color: #38bdf8;
+    color: #fff;
+  }
+  .stats-pill {
+    margin-left: auto;
+    font-size: 12px;
+    font-weight: 600;
+    color: #e0f2fe;
+    background: #0c4a6e;
+    border: 1px solid #0284c7;
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+  .graph-box {
+    width: 100%;
+    height: 620px;
+    background: #090f1d;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+  .graph-box canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+  }
+  .graph-box canvas:active { cursor: grabbing; }
+  .graph-tools {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: flex;
+    gap: 6px;
+    z-index: 5;
+  }
+  .graph-tools button {
+    background: rgba(30, 41, 59, 0.92);
+    color: #f8fafc;
+    border: 1px solid #475569;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .graph-tools button:hover {
+    background: #0284c7;
+    border-color: #38bdf8;
+  }
+  .graph-tooltip {
+    position: absolute;
+    pointer-events: none;
+    display: none;
+    max-width: 340px;
+    background: rgba(15, 23, 42, 0.96);
+    color: #f1f5f9;
+    border: 1px solid #38bdf8;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 12px;
+    line-height: 1.45;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+    z-index: 10;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 10px;
+  }
+  .dot {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+  .bar-list {
+    display: grid;
+    gap: 8px;
+    margin: 12px 0 20px;
+  }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 280px 1fr 78px;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+  }
+  .bar-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #f1f5f9;
+  }
+  .bar-track {
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 6px;
+    height: 20px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #0284c7, #38bdf8);
+    border-radius: 5px;
+  }
+  .bar-val {
+    text-align: right;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .tbl-wrap {
+    max-height: 460px;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-top: 12px;
+  }
+  table.tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    background: var(--card);
+  }
+  table.tbl th, table.tbl td {
+    padding: 9px 11px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  table.tbl th {
+    position: sticky;
+    top: 0;
+    background: #0f172a;
+    color: var(--accent);
+    z-index: 2;
+  }
+  table.tbl tr:hover td { background: rgba(56, 189, 248, 0.08); }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .badge-slr { background: #0c4a6e; color: #7dd3fc; }
+  .badge-ref { background: #451a03; color: #fcd34d; }
+  @media (max-width: 780px) {
+    .bar-row { grid-template-columns: 140px 1fr 56px; }
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand-area">
+      <span class="mode-pill">Hasil Graf SLR (Multi-Page)</span>
+      <h1>Dashboard SLR: Graf Sitasi &amp; Ko-Sitasi</h1>
+    </div>
+    <div class="nav-links">
+      <a href="{{ url_for('slr.index') }}" class="{% if request.endpoint == 'slr.index' %}active{% endif %}">Ringkasan</a>
+      <a href="{{ url_for('slr.top_jurnal') }}" class="{% if request.endpoint == 'slr.top_jurnal' %}active{% endif %}">1. Top Jurnal</a>
+      <a href="{{ url_for('slr.graf_sitasi') }}" class="{% if request.endpoint == 'slr.graf_sitasi' %}active{% endif %}">2. Graf Sitasi</a>
+      <a href="{{ url_for('slr.kositasi_paper') }}" class="{% if request.endpoint == 'slr.kositasi_paper' %}active{% endif %}">3. Ko-Sitasi Paper</a>
+      <a href="{{ url_for('slr.kositasi_jurnal') }}" class="{% if request.endpoint == 'slr.kositasi_jurnal' %}active{% endif %}">4. Ko-Sitasi Jurnal</a>
+      <a href="{{ url_for('slr.tabel_paper') }}" class="{% if request.endpoint == 'slr.tabel_paper' %}active{% endif %}">5. Tabel Paper</a>
+      <a href="{{ url_for('crawling.index') }}" class="btn-crawler">&larr; Web Crawler</a>
+    </div>
+  </div>
+
+  <div class="container">
+    {% block content %}{% endblock %}
+  </div>
+
+  <script src="{{ url_for('static', filename='js/slr_data.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/slr_graph_engine.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
